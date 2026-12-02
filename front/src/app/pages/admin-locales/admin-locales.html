@@ -1,0 +1,170 @@
+<div class="pagina">
+  <div class="pagina-titulo">
+    <h1>Locales</h1>
+  </div>
+
+  <div class="dos-columnas">
+    <section class="panel">
+      <h2>{{ editandoId() ? 'Editar local' : 'Nuevo local' }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="grupo">
+          <label for="marcaId">Marca</label>
+          <select id="marcaId" formControlName="marcaId">
+            <option value="">Seleccione</option>
+            @for (m of marcas(); track m.id) {
+              <option [value]="m.id">{{ m.nombre }}</option>
+            }
+          </select>
+          @if (form.get('marcaId')?.touched && form.get('marcaId')?.errors?.['required']) {
+            <small class="error-msg">Debes seleccionar una marca</small>
+          }
+        </div>
+
+        <div class="grupo">
+          <label for="nombre">Nombre del local</label>
+          <input id="nombre" type="text" formControlName="nombre">
+          @if (form.get('nombre')?.touched && form.get('nombre')?.errors?.['required']) {
+            <small class="error-msg">El nombre del local es obligatorio</small>
+          }
+          @if (form.get('nombre')?.errors?.['maxlength']) {
+            <small class="error-msg">El nombre no puede superar los 100 caracteres</small>
+          }
+        </div>
+
+        <div class="fila-2">
+          <div class="grupo">
+            <label for="distrito">Distrito</label>
+            <input id="distrito" type="text" formControlName="distrito">
+            @if (form.get('distrito')?.touched && form.get('distrito')?.errors?.['required']) {
+              <small class="error-msg">El distrito es obligatorio</small>
+            }
+            @if (form.get('distrito')?.errors?.['maxlength']) {
+              <small class="error-msg">Máximo 80 caracteres</small>
+            }
+          </div>
+
+          <div class="grupo">
+            <label for="ciudad">Ciudad</label>
+            <input id="ciudad" type="text" formControlName="ciudad">
+            @if (form.get('ciudad')?.touched && form.get('ciudad')?.errors?.['required']) {
+              <small class="error-msg">La ciudad es obligatoria</small>
+            }
+            @if (form.get('ciudad')?.errors?.['maxlength']) {
+              <small class="error-msg">Máximo 80 caracteres</small>
+            }
+          </div>
+        </div>
+
+        <div class="grupo">
+          <label for="cobertura">Distritos de cobertura delivery (separados por coma)</label>
+          <input id="cobertura" type="text" formControlName="distritosCobertura" placeholder="Miraflores, San Isidro">
+          @if (form.get('distritosCobertura')?.errors?.['maxlength']) {
+            <small class="error-msg">Máximo 500 caracteres</small>
+          }
+        </div>
+
+        <div class="grupo">
+          <label for="direccion">Dirección</label>
+          <input id="direccion" type="text" formControlName="direccion">
+          @if (form.get('direccion')?.touched && form.get('direccion')?.errors?.['required']) {
+            <small class="error-msg">La dirección es obligatoria</small>
+          }
+          @if (form.get('direccion')?.errors?.['maxlength']) {
+            <small class="error-msg">La dirección no puede superar los 200 caracteres</small>
+          }
+        </div>
+
+        <div class="fila-2">
+          <div class="grupo">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" type="text" formControlName="telefono">
+            @if (form.get('telefono')?.errors?.['maxlength']) {
+              <small class="error-msg">Máximo 20 caracteres</small>
+            }
+          </div>
+
+          <div class="grupo">
+            <label for="aforo">Aforo</label>
+            <input id="aforo" type="number" min="1" formControlName="aforo">
+            @if (form.get('aforo')?.touched && form.get('aforo')?.errors?.['required']) {
+              <small class="error-msg">El aforo es obligatorio</small>
+            }
+            @if (form.get('aforo')?.touched && form.get('aforo')?.errors?.['min']) {
+              <small class="error-msg">El aforo mínimo es 1</small>
+            }
+          </div>
+        </div>
+
+        <div class="fila-2">
+          <div class="grupo">
+            <label for="pedidoMinimo">Pedido mínimo (S/)</label>
+            <input id="pedidoMinimo" type="number" min="0" step="0.01" formControlName="pedidoMinimo">
+            @if (form.get('pedidoMinimo')?.touched && form.get('pedidoMinimo')?.errors?.['required']) {
+              <small class="error-msg">El pedido mínimo es obligatorio</small>
+            }
+            @if (form.get('pedidoMinimo')?.touched && form.get('pedidoMinimo')?.errors?.['min']) {
+              <small class="error-msg">No puede ser negativo</small>
+            }
+          </div>
+
+          <div class="grupo">
+            <label for="costoEnvio">Costo de envío (S/)</label>
+            <input id="costoEnvio" type="number" min="0" step="0.01" formControlName="costoEnvio">
+            @if (form.get('costoEnvio')?.touched && form.get('costoEnvio')?.errors?.['required']) {
+              <small class="error-msg">El costo de envío es obligatorio</small>
+            }
+            @if (form.get('costoEnvio')?.touched && form.get('costoEnvio')?.errors?.['min']) {
+              <small class="error-msg">No puede ser negativo</small>
+            }
+          </div>
+        </div>
+
+        <div class="grupo">
+          <label class="check">
+            <input id="activo" type="checkbox" formControlName="activo"> Local activo
+          </label>
+        </div>
+
+        @if (error()) { <div class="alerta error">{{ error() }}</div> }
+        @if (mensaje()) { <div class="alerta ok">{{ mensaje() }}</div> }
+
+        <div class="acciones-form">
+          <button type="submit" class="primario">{{ editandoId() ? 'Actualizar' : 'Guardar' }}</button>
+          @if (editandoId()) {
+            <button type="button" class="sec" (click)="cancelar()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Locales registrados ({{ locales().length }})</h2>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Marca</th>
+              <th>Local</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of locales(); track l.id) {
+              <tr>
+                <td>{{ l.marcaNombre }}</td>
+                <td>{{ l.nombre }}</td>
+                <td>
+                  <div class="acciones">
+                    <button type="button" class="sec" (click)="editar(l)">Editar</button>
+                    <button type="button" class="peligro" (click)="eliminar(l.id)">Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

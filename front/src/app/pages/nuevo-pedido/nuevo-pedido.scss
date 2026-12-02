@@ -1,0 +1,146 @@
+.pagina h1 {
+  color: var(--texto-claro);
+  margin-bottom: 1rem;
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--tarjeta);
+  color: var(--texto);
+  padding: 1.5rem;
+  border-radius: 6px;
+  border-top: 4px solid var(--acento);
+}
+
+.panel h2 {
+  color: var(--primario);
+  margin-bottom: 1rem;
+}
+
+.grupo {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+.error-msg {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  display: block;
+  margin-top: 4px;
+}
+
+.item-carrito {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.detalle-precio {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.cantidad-item {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.item-carrito {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ece6dc;
+}
+
+.detalle-precio {
+  font-size: 0.85rem;
+  color: #6b5e55;
+  margin-top: 2px;
+}
+
+.carrito-vacio {
+  color: #6b5e55;
+  margin-bottom: 12px;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sec {
+  background: #f6f2eb;
+  color: #3d2b1f;
+  border: 1px solid #dcd5c9;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease;
+
+  &:hover {
+    background: #ebe4d8;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn-cant {
+  min-width: 30px;
+  padding: 5px 9px;
+  text-align: center;
+}
+
+.peligro {
+  background: #fdf2f2;
+  color: #b91c1c;
+  border: 1px solid #f5c2c2;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease;
+
+  &:hover {
+    background: #fee2e2;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.cantidad-item {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+  color: #2c1d15;
+}
+
+.error-msg {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  display: block;
+  margin-top: 4px;
+}

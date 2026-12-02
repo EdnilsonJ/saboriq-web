@@ -1,0 +1,71 @@
+<div class="pagina">
+  <div class="pagina-titulo">
+    <h1>Finalizar Pedido</h1>
+  </div>
+
+  <div class="dos-columnas">
+    <section class="panel">
+      <h2>Productos ({{ pedidoService.carrito().length }})</h2>
+
+      @if (pedidoService.carrito().length === 0) {
+        <p class="carrito-vacio">No tienes productos en tu carrito.</p>
+        <div class="acciones-form">
+          <button type="button" routerLink="/productos" class="sec">Volver al catálogo</button>
+        </div>
+      } @else {
+        @for (item of pedidoService.carrito(); track item.producto.id) {
+          <div class="item-carrito">
+            <div>
+              <strong>{{ item.producto.nombre }}</strong>
+              <div class="detalle-precio">
+                S/ {{ item.producto.precio.toFixed(2) }} c/u — Subtotal: S/ {{ (item.producto.precio * item.cantidad).toFixed(2) }}
+              </div>
+            </div>
+
+            <div class="acciones">
+              <button type="button" class="sec btn-cant" (click)="restar(item.producto.id)">-</button>
+              <span class="cantidad-item">{{ item.cantidad }}</span>
+              <button type="button" class="sec btn-cant" (click)="sumar(item.producto)">+</button>
+              <button type="button" class="peligro" (click)="quitar(item.producto.id)">Quitar</button>
+            </div>
+          </div>
+        }
+        <hr>
+        <h3>Subtotal: S/ {{ subtotal().toFixed(2) }}</h3>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Datos de Envío</h2>
+      <form [formGroup]="form" (ngSubmit)="confirmar()">
+        <div class="grupo">
+          <label for="direccionEntrega">Dirección</label>
+          <input id="direccionEntrega" type="text" formControlName="direccionEntrega" placeholder="Ej. Av. José Larco 400">
+          @if (form.get('direccionEntrega')?.touched && form.get('direccionEntrega')?.errors?.['required']) {
+            <small class="error-msg">La dirección de entrega es obligatoria</small>
+          }
+          @if (form.get('direccionEntrega')?.errors?.['maxlength']) {
+            <small class="error-msg">La dirección no puede superar los 200 caracteres</small>
+          }
+        </div>
+
+        <div class="grupo">
+          <label for="distritoEntrega">Distrito</label>
+          <input id="distritoEntrega" type="text" formControlName="distritoEntrega" placeholder="Ej. Miraflores">
+          @if (form.get('distritoEntrega')?.touched && form.get('distritoEntrega')?.errors?.['required']) {
+            <small class="error-msg">El distrito de entrega es obligatorio</small>
+          }
+          @if (form.get('distritoEntrega')?.errors?.['maxlength']) {
+            <small class="error-msg">El distrito no puede superar los 80 caracteres</small>
+          }
+        </div>
+
+        @if (error()) { <div class="alerta error">{{ error() }}</div> }
+
+        <div class="acciones-form">
+          <button type="submit" class="primario">Confirmar Pedido</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

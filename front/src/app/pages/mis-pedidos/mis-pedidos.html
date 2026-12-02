@@ -1,0 +1,163 @@
+<div class="pagina">
+  <h1>Mis pedidos</h1>
+  @if (error()) { <div class="alerta error">{{ error() }}</div> }
+  @if (mensaje()) { <div class="alerta ok">{{ mensaje() }}</div> }
+  @if (pedidos().length === 0 && !error()) {
+    <div class="tarjeta"><p>Aún no tienes pedidos.</p></div>
+  }
+
+  <div class="lista">
+    @for (p of pedidos(); track p.id) {
+      <div class="tarjeta">
+        <div class="cabecera">
+          <div>
+            <h3>{{ p.localNombre }}</h3>
+            <p class="sub">Pedido #{{ p.id }}</p>
+          </div>
+          <span class="estado" [class.cancelado]="p.estado === 'CANCELADO'">
+            {{ p.estado === 'CANCELADO' ? 'Cancelado' : etiqueta(p.estado) }}
+          </span>
+        </div>
+
+        @if (p.estado !== 'CANCELADO') {
+          <ol class="pasos">
+            @for (paso of pasos; track paso; let i = $index) {
+              <li [class.hecho]="i <= indicePaso(p.estado)" [class.actual]="i === indicePaso(p.estado)">
+                {{ etiqueta(paso) }}
+              </li>
+            }
+          </ol>
+        }
+
+        <ul class="items">
+          @for (d of p.detalles; track d.productoNombre) {
+            <li>{{ d.cantidad }}x {{ d.productoNombre }} <span>S/ {{ d.precioUnitario.toFixed(2) }}</span></li>
+          }
+        </ul>
+
+        <p class="dir"><strong>Entrega:</strong> {{ p.direccionEntrega }}, {{ p.distritoEntrega }}</p>
+        @if (p.repartidorNombre) {
+          <p class="dir"><strong>Repartidor:</strong> {{ p.repartidorNombre }}</p>
+        }
+
+        <div class="pie">
+          <p class="total">Total: S/ {{ p.total.toFixed(2) }}</p>
+
+          @if (p.estado === 'PENDIENTE' && pedidoPagandoId() !== p.id) {
+            <div class="pago">
+              <button type="button" (click)="abrirPago(p.id)">Pagar pedido</button>
+            </div>
+          } @else if (p.estado !== 'PENDIENTE' && p.estado !== 'CANCELADO') {
+            <p class="pagado">✓ Pago aprobado</p>
+          }
+        </div>
+
+        @if (p.estado === 'PENDIENTE' && pedidoPagandoId() === p.id) {
+          <form class="panel-pago" [formGroup]="formPago" (ngSubmit)="confirmarPago(p.id)">
+            <div class="grupo">
+              <label [for]="'metodo-' + p.id">Selecciona método de pago</label>
+              <select [id]="'metodo-' + p.id" formControlName="metodo">
+                <option value="YAPE">Yape</option>
+                <option value="PLIN">Plin</option>
+                <option value="TARJETA">Tarjeta de Crédito / Débito</option>
+              </select>
+            </div>
+
+            @if (formPago.value.metodo === 'YAPE') {
+              <div class="qr-box yape">
+                <span class="badge-wallet">YAPE</span>
+                <svg class="qr-svg" viewBox="0 0 120 120" aria-label="Código QR Yape">
+                  <rect width="120" height="120" rx="8" fill="#ffffff"/>
+                  <rect x="12" y="12" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+                  <rect x="19" y="19" width="14" height="14" fill="#742284"/>
+                  <rect x="80" y="12" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+                  <rect x="87" y="19" width="14" height="14" fill="#742284"/>
+                  <rect x="12" y="80" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+                  <rect x="19" y="87" width="14" height="14" fill="#742284"/>
+                  <path d="M50 14h8v14h-8zm14 8h8v20h-8zM48 48h24v24H48zm-34 4h14v8H14zm22 6h8v14h-8zm44-6h14v8H80zm14 14h14v8H94zM50 82h14v8H50zm22 6h14v20H72zm-22 12h14v8H50z" fill="#2c1d15"/>
+                </svg>
+                <p>Escanea el QR con <strong>Yape</strong> para pagar <strong>S/ {{ p.total.toFixed(2) }}</strong></p>
+                <small>Titular: SaborIQ Perú S.A.C. — Cel: 987 654 321</small>
+              </div>
+            }
+
+            @if (formPago.value.metodo === 'PLIN') {
+              <div class="qr-box plin">
+                <span class="badge-wallet">PLIN</span>
+                <svg class="qr-svg" viewBox="0 0 120 120" aria-label="Código QR Plin">
+                  <rect width="120" height="120" rx="8" fill="#ffffff"/>
+                  <rect x="12" y="12" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+                  <rect x="19" y="19" width="14" height="14" fill="#00a896"/>
+                  <rect x="80" y="12" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+                  <rect x="87" y="19" width="14" height="14" fill="#00a896"/>
+                  <rect x="12" y="80" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+                  <rect x="19" y="87" width="14" height="14" fill="#00a896"/>
+                  <path d="M52 12h16v8H52zm-4 16h8v14h-8zm18 4h8v14h-8zM46 50h28v20H46zm-32 2h12v14H14zm18 8h8v12h-8zm52-8h24v8H84zm6 16h16v12H90zM48 80h12v28H48zm20 6h16v8H68zm4 14h20v8H72z" fill="#1b263b"/>
+                </svg>
+                <p>Escanea el QR con <strong>Plin</strong> para pagar <strong>S/ {{ p.total.toFixed(2) }}</strong></p>
+                <small>Titular: SaborIQ Perú S.A.C. — Cel: 987 654 321</small>
+              </div>
+            }
+
+            @if (formPago.value.metodo === 'TARJETA') {
+              <div class="tarjeta-campos">
+                <div class="grupo">
+                  <label>Nombre del titular</label>
+                  <input type="text" formControlName="titular" placeholder="Como figura en la tarjeta">
+                  @if (formPago.get('titular')?.touched && formPago.get('titular')?.errors?.['required']) {
+                    <small class="error-msg">El nombre del titular es obligatorio</small>
+                  }
+                  @if (formPago.get('titular')?.touched && formPago.get('titular')?.errors?.['minlength']) {
+                    <small class="error-msg">Ingresa al menos 3 caracteres</small>
+                  }
+                </div>
+
+                <div class="grupo">
+                  <label>Número de tarjeta</label>
+                  <input type="text" formControlName="numeroTarjeta" maxlength="16" placeholder="16 dígitos sin espacios">
+                  @if (formPago.get('numeroTarjeta')?.touched && formPago.get('numeroTarjeta')?.errors?.['required']) {
+                    <small class="error-msg">El número de tarjeta es obligatorio</small>
+                  }
+                  @if (formPago.get('numeroTarjeta')?.touched && formPago.get('numeroTarjeta')?.errors?.['pattern']) {
+                    <small class="error-msg">Debe contener exactamente 16 dígitos numéricos</small>
+                  }
+                </div>
+
+                <div class="fila-2">
+                  <div class="grupo">
+                    <label>Vencimiento (MM/AA)</label>
+                    <input type="text" formControlName="vencimiento" maxlength="5" placeholder="08/29">
+                    @if (formPago.get('vencimiento')?.touched && formPago.get('vencimiento')?.errors?.['required']) {
+                      <small class="error-msg">La fecha de vencimiento es obligatoria</small>
+                    }
+                    @if (formPago.get('vencimiento')?.touched && formPago.get('vencimiento')?.errors?.['pattern']) {
+                      <small class="error-msg">Formato inválido (usa MM/AA)</small>
+                    }
+                  </div>
+
+                  <div class="grupo">
+                    <label>Código CVV</label>
+                    <input type="password" formControlName="cvv" maxlength="4" placeholder="123">
+                    @if (formPago.get('cvv')?.touched && formPago.get('cvv')?.errors?.['required']) {
+                      <small class="error-msg">El CVV es obligatorio</small>
+                    }
+                    @if (formPago.get('cvv')?.touched && formPago.get('cvv')?.errors?.['pattern']) {
+                      <small class="error-msg">Debe tener 3 o 4 dígitos</small>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            <div class="acciones-pago">
+              <button type="submit" class="btn-confirmar" [disabled]="cargandoPago()">
+                {{ cargandoPago() ? 'Procesando...' : 'Confirmar pago S/ ' + p.total.toFixed(2) }}
+              </button>
+              <button type="button" class="btn-cancelar" (click)="cerrarPago()">Cancelar</button>
+            </div>
+          </form>
+        }
+      </div>
+    }
+  </div>
+</div>

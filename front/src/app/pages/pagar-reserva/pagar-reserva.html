@@ -1,0 +1,118 @@
+<div class="contenedor">
+  <h1>Pagar Garantía</h1>
+  <p class="subtitulo">Estás a un paso de confirmar tu reserva.</p>
+
+  @if (reserva(); as r) {
+    <div class="resumen">
+      <div><span>Local</span><strong>{{ r.marcaNombre }} - {{ r.localNombre }}</strong></div>
+      <div><span>Fecha y hora</span><strong>{{ r.fechaHora | date:'dd/MM/yyyy HH:mm' }}</strong></div>
+      <div><span>Personas</span><strong>{{ r.personas }}</strong></div>
+      <div class="total"><span>Garantía a pagar</span><strong>S/ {{ r.montoGarantia.toFixed(2) }}</strong></div>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="pagar()">
+    <div class="grupo">
+      <label for="metodo">Método de pago</label>
+      <select id="metodo" formControlName="metodo">
+        <option value="YAPE">Yape</option>
+        <option value="PLIN">Plin</option>
+        <option value="TARJETA">Tarjeta de Crédito/Débito</option>
+        <option value="EFECTIVO">Efectivo (Pagar en local)</option>
+      </select>
+    </div>
+
+    @if (form.value.metodo === 'YAPE') {
+      <div class="qr-box yape">
+        <span class="badge-wallet">YAPE</span>
+        <svg class="qr-svg" viewBox="0 0 120 120" aria-label="Código QR Yape">
+          <rect width="120" height="120" rx="8" fill="#ffffff"/>
+          <rect x="12" y="12" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+          <rect x="19" y="19" width="14" height="14" fill="#742284"/>
+          <rect x="80" y="12" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+          <rect x="87" y="19" width="14" height="14" fill="#742284"/>
+          <rect x="12" y="80" width="28" height="28" fill="none" stroke="#742284" stroke-width="5"/>
+          <rect x="19" y="87" width="14" height="14" fill="#742284"/>
+          <path d="M50 14h8v14h-8zm14 8h8v20h-8zM48 48h24v24H48zm-34 4h14v8H14zm22 6h8v14h-8zm44-6h14v8H80zm14 14h14v8H94zM50 82h14v8H50zm22 6h14v20H72zm-22 12h14v8H50z" fill="#2c1d15"/>
+        </svg>
+        <p>Escanea el QR con <strong>Yape</strong> para abonar la garantía</p>
+        <small>Titular: SaborIQ Perú S.A.C. — Cel: 987 654 321</small>
+      </div>
+    }
+
+    @if (form.value.metodo === 'PLIN') {
+      <div class="qr-box plin">
+        <span class="badge-wallet">PLIN</span>
+        <svg class="qr-svg" viewBox="0 0 120 120" aria-label="Código QR Plin">
+          <rect width="120" height="120" rx="8" fill="#ffffff"/>
+          <rect x="12" y="12" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+          <rect x="19" y="19" width="14" height="14" fill="#00a896"/>
+          <rect x="80" y="12" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+          <rect x="87" y="19" width="14" height="14" fill="#00a896"/>
+          <rect x="12" y="80" width="28" height="28" fill="none" stroke="#00a896" stroke-width="5"/>
+          <rect x="19" y="87" width="14" height="14" fill="#00a896"/>
+          <path d="M52 12h16v8H52zm-4 16h8v14h-8zm18 4h8v14h-8zM46 50h28v20H46zm-32 2h12v14H14zm18 8h8v12h-8zm52-8h24v8H84zm6 16h16v12H90zM48 80h12v28H48zm20 6h16v8H68zm4 14h20v8H72z" fill="#1b263b"/>
+        </svg>
+        <p>Escanea el QR con <strong>Plin</strong> para abonar la garantía</p>
+        <small>Titular: SaborIQ Perú S.A.C. — Cel: 987 654 321</small>
+      </div>
+    }
+
+    @if (form.value.metodo === 'TARJETA') {
+      <div class="tarjeta-campos">
+        <div class="grupo">
+          <label for="titular">Nombre del titular</label>
+          <input id="titular" type="text" formControlName="titular" placeholder="Como figura en la tarjeta">
+          @if (form.get('titular')?.touched && form.get('titular')?.errors?.['required']) {
+            <small class="error-msg">El nombre del titular es obligatorio</small>
+          }
+          @if (form.get('titular')?.touched && form.get('titular')?.errors?.['minlength']) {
+            <small class="error-msg">Ingresa al menos 3 caracteres</small>
+          }
+        </div>
+
+        <div class="grupo">
+          <label for="numeroTarjeta">Número de tarjeta</label>
+          <input id="numeroTarjeta" type="text" formControlName="numeroTarjeta" maxlength="16" placeholder="16 dígitos sin espacios">
+          @if (form.get('numeroTarjeta')?.touched && form.get('numeroTarjeta')?.errors?.['required']) {
+            <small class="error-msg">El número de tarjeta es obligatorio</small>
+          }
+          @if (form.get('numeroTarjeta')?.touched && form.get('numeroTarjeta')?.errors?.['pattern']) {
+            <small class="error-msg">Debe contener exactamente 16 dígitos numéricos</small>
+          }
+        </div>
+
+        <div class="fila-2">
+          <div class="grupo">
+            <label for="vencimiento">Vencimiento (MM/AA)</label>
+            <input id="vencimiento" type="text" formControlName="vencimiento" maxlength="5" placeholder="08/29">
+            @if (form.get('vencimiento')?.touched && form.get('vencimiento')?.errors?.['required']) {
+              <small class="error-msg">La fecha es obligatoria</small>
+            }
+            @if (form.get('vencimiento')?.touched && form.get('vencimiento')?.errors?.['pattern']) {
+              <small class="error-msg">Formato inválido (usa MM/AA)</small>
+            }
+          </div>
+
+          <div class="grupo">
+            <label for="cvv">Código CVV</label>
+            <input id="cvv" type="password" formControlName="cvv" maxlength="4" placeholder="123">
+            @if (form.get('cvv')?.touched && form.get('cvv')?.errors?.['required']) {
+              <small class="error-msg">El CVV es obligatorio</small>
+            }
+            @if (form.get('cvv')?.touched && form.get('cvv')?.errors?.['pattern']) {
+              <small class="error-msg">Debe tener 3 o 4 dígitos</small>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (error()) { <div class="alerta error">{{ error() }}</div> }
+    @if (mensaje()) { <div class="alerta ok">{{ mensaje() }}</div> }
+
+    <button type="submit" [disabled]="cargando() || !reservaId()">
+      {{ cargando() ? 'Procesando pago...' : (reserva() ? 'Pagar S/ ' + reserva()!.montoGarantia.toFixed(2) : 'Pagar ahora') }}
+    </button>
+  </form>
+</div>
